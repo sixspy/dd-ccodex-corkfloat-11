@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _tmp.close()
-os.environ["CORKFLOAT_DB"] = _tmp.name
+os.environ.setdefault("CORKFLOAT_DB", _tmp.name)
 
 from app import app  # noqa: E402
 from backend.db import bootstrap  # noqa: E402

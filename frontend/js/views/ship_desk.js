@@ -40,7 +40,7 @@ const ViewShipDesk = {
   <div>
     <div class="panel">
       <h2>出库扣粒</h2>
-      <p style="font-size:.85rem;color:#5a6b60;margin-bottom:.6rem">须合格检选 + 消毒结批 + 垛余充足；扣减后余粒即时回写。</p>
+      <p style="font-size:.85rem;color:#5a6b60;margin-bottom:.6rem">须合格检选 + 消毒结批 + 垛余充足；合格签未印的孔级栏不得冒充已检。</p>
       <div class="form-row"><label>出库单号</label><input v-model="sh.order_code" :disabled="!canWrite" /></div>
       <div class="form-row"><label>垛 id</label><input type="number" v-model.number="sh.stack_id" :disabled="!canWrite" /></div>
       <div class="form-row"><label>扣减粒数</label><input type="number" v-model.number="sh.grains_out" :disabled="!canWrite" /></div>

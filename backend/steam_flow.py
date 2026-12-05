@@ -5,7 +5,7 @@ import sqlite3
 from datetime import datetime, timezone
 from typing import Any
 
-from backend.policy import audit, latest_aperture_formal, require_steam_entry
+from backend.policy import audit, latest_aperture_formal, require_sign_before_close, require_steam_entry
 from backend.rules import RuleError, assert_aperture_promoted
 
 
@@ -60,6 +60,7 @@ def close_steam_batch(conn: sqlite3.Connection, batch_id: int, operator: str, gr
         raise RuleError("已结批")
     formal = latest_aperture_formal(conn, int(batch["blank_id"]))
     assert_aperture_promoted(formal)
+    require_sign_before_close(conn, int(batch["blank_id"]))
     conn.execute(
         "UPDATE steam_batches SET closed=1, closed_at=?, grade=? WHERE id=?",
         (_now(), grade, batch_id),

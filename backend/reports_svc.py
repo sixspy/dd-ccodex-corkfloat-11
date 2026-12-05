@@ -24,10 +24,14 @@ def dashboard(conn: sqlite3.Connection) -> dict[str, Any]:
     open_float = conn.execute(
         "SELECT COUNT(*) AS c FROM float_runs WHERE status='浮选中'"
     ).fetchone()["c"]
+    signed = conn.execute(
+        "SELECT COUNT(DISTINCT blank_id) AS c FROM sign_marks WHERE state IN ('已印','历史补录')"
+    ).fetchone()["c"]
     return {
         "blanks": blanks,
         "float_sealed": sealed,
         "formal_picks": formal,
+        "signed": signed,
         "stacks": stacks,
         "grains_in_yard": grains_left,
         "open_float_runs": open_float,
@@ -69,3 +73,13 @@ def yard_summary(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         """
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def hole_columns(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """孔级栏一览：正式栏锁定态 + 草稿袋计数，供孔径页与总览并读。"""
+    from backend.sign_grade_flow import hole_column
+
+    blanks = conn.execute(
+        "SELECT id FROM cork_blanks WHERE status NOT IN ('登记','作废') ORDER BY id"
+    ).fetchall()
+    return [hole_column(conn, int(b["id"])) for b in blanks]

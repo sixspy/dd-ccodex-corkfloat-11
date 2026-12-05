@@ -15,6 +15,14 @@ APERTURE_GRADE_BANDS = (
     ("待返工", 0.25, 1.20),
 )
 
+# 孔级栏正式口径：手改值与印签灌入值都必须落在这些标签内。
+FORMAL_HOLE_GRADES = ("特级", "一级", "合格", "待返工", "报废")
+
+
+def assert_hole_grade_value(value: str) -> None:
+    if value not in FORMAL_HOLE_GRADES:
+        raise RuleError(f"孔级栏等级非法：{value!r}")
+
 
 def grade_aperture(delta_mm: float, ovality_pct: float) -> str:
     """孔径偏差与椭圆度综合分级。"""
@@ -80,8 +88,9 @@ def float_window_for_grade(grade: str) -> tuple[float, float]:
 
 
 DOMAIN_BLURB = """
-软木塞浮选分选台覆盖冲坯登记、密度浮选封存、孔径外观检选、蒸煮消毒结批、成品垛位与出库扣粒。
-未封存浮选密度不得升正式孔径检选；无合格检选且消毒结批不得出库扣垛粒数。
+软木塞浮选分选台覆盖冲坯登记、密度浮选封存、孔径外观检选、合格签印签、蒸煮消毒结批、成品垛位与出库扣粒。
+未封存浮选密度不得升正式孔径检选；合格签未印前孔级正式栏禁手改，手改值只入草稿袋。
+无合格正式检选不得印合格签；未印合格签不得消毒结批，亦不得出库扣垛粒数。
 外置密度计与孔径光学仪为空桩，须先手动录入封存值与检选结论，不可用桩缓存顶替。
 """
 
@@ -90,7 +99,8 @@ PROCESS_STAGES = [
     {"order": 1, "code": "blank", "name": "冲坯登记", "gate": "登记粒数与来源林地"},
     {"order": 2, "code": "float", "name": "密度浮选", "gate": "封存实测密度后方可检选"},
     {"order": 3, "code": "aperture", "name": "孔径检选", "gate": "升正式前须浮选封存"},
-    {"order": 4, "code": "steam", "name": "蒸煮消毒", "gate": "合格正式检选才可结批"},
-    {"order": 5, "code": "stack", "name": "成品垛位", "gate": "消毒结批后方可入垛"},
-    {"order": 6, "code": "ship", "name": "出库发运", "gate": "结批垛位方可扣粒"},
+    {"order": 4, "code": "sign", "name": "合格签印签", "gate": "印签前孔级栏禁手改，印签时原子灌入"},
+    {"order": 5, "code": "steam", "name": "蒸煮消毒", "gate": "合格正式检选且已印合格签才可结批"},
+    {"order": 6, "code": "stack", "name": "成品垛位", "gate": "消毒结批后方可入垛"},
+    {"order": 7, "code": "ship", "name": "出库发运", "gate": "结批垛位方可扣粒"},
 ]

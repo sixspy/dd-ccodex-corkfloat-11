@@ -69,6 +69,19 @@ def require_steam_entry(conn: sqlite3.Connection, blank_id: int) -> None:
     assert_aperture_promoted(aperture)
 
 
+def latest_qualified_sign(conn: sqlite3.Connection, blank_id: int) -> dict[str, Any] | None:
+    """合格签：真正印出的签（含历史补录），草稿签不算。"""
+    from backend.sign_grade_flow import latest_sign
+
+    return latest_sign(conn, blank_id)
+
+
+def require_sign_before_close(conn: sqlite3.Connection, blank_id: int) -> None:
+    """结批前须合格签已印，否则孔级值无处可发分测。"""
+    if not latest_qualified_sign(conn, blank_id):
+        raise RuleError("合格签未印，禁止消毒结批")
+
+
 def require_stack_entry(conn: sqlite3.Connection, blank_id: int) -> None:
     steam = steam_for_blank(conn, blank_id)
     assert_steam_closed(steam)

@@ -21,6 +21,7 @@ from backend import (
     optic_stub,
     reports_svc,
     ship_flow,
+    sign_grade_flow,
     stack_flow,
     steam_flow,
     store,
@@ -301,6 +302,104 @@ def api_list_picks(
 ):
     _user(authorization, x_token)
     return {"ok": True, "items": aperture_flow.list_picks(conn(), blank_id)}
+
+
+@app.get("/api/hole-grades")
+def api_list_hole_grades(
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+    blank_id: int | None = None,
+):
+    _user(authorization, x_token)
+    items = (
+        [sign_grade_flow.hole_column(conn(), blank_id)]
+        if blank_id
+        else reports_svc.hole_columns(conn())
+    )
+    return {"ok": True, "items": items}
+
+
+@app.get("/api/hole-grades/{blank_id}")
+def api_hole_column(
+    blank_id: int,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    _user(authorization, x_token)
+    return {"ok": True, "data": sign_grade_flow.hole_column(conn(), blank_id)}
+
+
+class HoleDraftBody(BaseModel):
+    blank_id: int
+    grade: str
+    note: str = ""
+
+
+@app.post("/api/hole-grades/drafts")
+def api_hole_draft(
+    body: HoleDraftBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    item = sign_grade_flow.add_hole_draft(
+        conn(), blank_id=body.blank_id, grade=body.grade, operator=u["username"], note=body.note
+    )
+    return {"ok": True, "item": item}
+
+
+class HoleEditBody(BaseModel):
+    blank_id: int
+    grade: str
+    expected_version: int
+    note: str = ""
+
+
+@app.post("/api/hole-grades/edit")
+def api_hole_edit(
+    body: HoleEditBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    data = sign_grade_flow.edit_formal_hole_grade(
+        conn(),
+        blank_id=body.blank_id,
+        grade=body.grade,
+        expected_version=body.expected_version,
+        operator=u["username"],
+        note=body.note,
+    )
+    return {"ok": True, "data": data}
+
+
+class SignPrintBody(BaseModel):
+    blank_id: int
+    sign_code: str
+    note: str = ""
+
+
+@app.post("/api/signs/print")
+def api_sign_print(
+    body: SignPrintBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    item = sign_grade_flow.print_sign(
+        conn(), blank_id=body.blank_id, sign_code=body.sign_code, operator=u["username"], note=body.note
+    )
+    return {"ok": True, "item": item}
+
+
+@app.get("/api/signs")
+def api_list_signs(
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+    blank_id: int | None = None,
+):
+    _user(authorization, x_token)
+    return {"ok": True, "items": sign_grade_flow.list_signs(conn(), blank_id)}
 
 
 class SteamOpen(BaseModel):

@@ -37,6 +37,17 @@ const CorkApi = {
   },
   pickDraft(body) { return this.json('/api/aperture/picks', { method: 'POST', body: JSON.stringify(body) }); },
   pickFormal(id) { return this.json(`/api/aperture/picks/${id}/formal`, { method: 'POST' }); },
+  holeGrades(blankId) {
+    const q = blankId ? `?blank_id=${blankId}` : '';
+    return this.json('/api/hole-grades' + q);
+  },
+  holeDraft(body) { return this.json('/api/hole-grades/drafts', { method: 'POST', body: JSON.stringify(body) }); },
+  holeEdit(body) { return this.json('/api/hole-grades/edit', { method: 'POST', body: JSON.stringify(body) }); },
+  signPrint(body) { return this.json('/api/signs/print', { method: 'POST', body: JSON.stringify(body) }); },
+  signs(blankId) {
+    const q = blankId ? `?blank_id=${blankId}` : '';
+    return this.json('/api/signs' + q);
+  },
   steamOpen(body) { return this.json('/api/steam/batches', { method: 'POST', body: JSON.stringify(body) }); },
   steamClose(id) { return this.json(`/api/steam/batches/${id}/close`, { method: 'POST' }); },
   stacks() { return this.json('/api/stacks'); },
